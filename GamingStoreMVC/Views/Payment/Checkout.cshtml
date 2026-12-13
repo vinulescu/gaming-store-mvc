@@ -1,0 +1,82 @@
+﻿@model GamingStoreMVC.Models.PayPalPaymentViewModel
+
+@{
+    ViewData["Title"] = "Plată cu PayPal";
+}
+
+<div class="container mt-4" style="color: #e8efec;">
+    <h2 style="color: #c4ff0e; font-weight: bold;">CHECKOUT — INTEGRARE PAYPAL</h2>
+    <p style="color: #b8c4be;">Simulare completă API PayPal Orders v2 (Request &amp; Response JSON)</p>
+    <hr style="border-color: #2a3330;" />
+
+    <div class="row">
+        <!-- Coloana stângă: Formularul de inițiere a plății -->
+        <div class="col-md-5">
+            <div class="card p-4" style="background-color: #131917; border: 1px solid #2a3330; color: #e8efec;">
+                <h4 style="color: #c4ff0e;">Detalii Tranzacție</h4>
+                <form asp-action="Checkout" method="post">
+                    <input type="hidden" asp-for="ProductId" />
+
+                    <div class="mb-3">
+                        <label asp-for="ProductName" class="form-label" style="color: #d6e0db;">Produs</label>
+                        <input asp-for="ProductName" class="form-control bg-dark text-light border-secondary" />
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-8">
+                            <label asp-for="Amount" class="form-label" style="color: #d6e0db;">Sumă de plată</label>
+                            <input asp-for="Amount" class="form-control bg-dark text-light border-secondary" />
+                            <span asp-validation-for="Amount" class="text-danger"></span>
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="Currency" class="form-label" style="color: #d6e0db;">Monedă</label>
+                            <select asp-for="Currency" class="form-select bg-dark text-light border-secondary">
+                                <option value="EUR">EUR</option>
+                                <option value="USD">USD</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PayerEmail" class="form-label" style="color: #d6e0db;">Cont PayPal (Email)</label>
+                        <input asp-for="PayerEmail" class="form-control bg-dark text-light border-secondary" />
+                        <span asp-validation-for="PayerEmail" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn w-100 fw-bold" style="background-color: #0070ba; color: #ffffff;">
+                        Plătește acum cu PayPal
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Coloana dreaptă: Request-ul construit și Response-ul primit -->
+        <div class="col-md-7">
+            @if (Model.IsProcessed)
+            {
+                <div class="alert" style="background-color: #162618; border: 1px solid #c4ff0e; color: #e8efec;">
+                    <strong style="color: #c4ff0e;">Tranzacție procesată cu succes!</strong><br />
+                    ID Tranzacție PayPal: <code style="color: #c4ff0e;">@Model.TransactionId</code> | Status: <strong style="color: #c4ff0e;">@Model.PaymentStatus</strong>
+                </div>
+
+                <div class="mb-3">
+                    <h5 style="color: #c4ff0e;">1. Cererea construită (POST /v2/checkout/orders)</h5>
+                    <pre class="p-3 rounded" style="background-color: #080b0a; border: 1px solid #2a3330; color: #9cdcfe; max-height: 250px; overflow-y: auto;">@Model.RawRequestJson</pre>
+                </div>
+
+                <div>
+                    <h5 style="color: #c4ff0e;">2. Răspunsul primit de la procesator (201 Created)</h5>
+                    <pre class="p-3 rounded" style="background-color: #080b0a; border: 1px solid #2a3330; color: #ce9178; max-height: 250px; overflow-y: auto;">@Model.RawResponseJson</pre>
+                </div>
+            }
+            else
+            {
+                <div class="card p-4" style="background-color: #131917; border: 1px dashed #3b4944; color: #d6e0db;">
+                    <p class="mb-0" style="color: #d6e0db; font-size: 1rem; line-height: 1.6;">
+                        Apasă pe <strong style="color: #ffffff;">„Plătește acum cu PayPal”</strong> pentru a construi cererea HTTP către API-ul PayPal și a vizualiza payload-ul <span style="color: #c4ff0e; font-weight: 600;">JSON</span> trimis și răspunsul primit.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

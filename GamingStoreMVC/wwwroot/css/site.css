@@ -2,7 +2,7 @@
     --bg-dark: #0b0f0e;
     --accent-neon: #c4ff0e;
     --text-light: #ffffff;
-    --text-muted: #d0d5d2; /* Culoare deschisă pentru vizibilitate maximă */
+    --text-muted: #d0d5d2; 
     --card-bg: #121816;
     --border-color: #232d29;
 }
@@ -13,7 +13,7 @@ body {
     font-family: 'Segoe UI', system-ui, -apple-src, sans-serif;
 }
 
-/* Navbar stilizat minimalist / tech */
+/* Navbar stilizat */
 .navbar {
     background-color: var(--bg-dark) !important;
     border-bottom: 1px solid var(--border-color);
@@ -31,7 +31,7 @@ body {
         color: var(--accent-neon) !important;
     }
 
-/* Footer personalizat tech */
+/* Footer personalizat */
 footer {
     background-color: var(--bg-dark) !important;
     border-top: 1px solid var(--border-color);
@@ -43,7 +43,7 @@ footer {
         text-decoration: none;
     }
 
-/* Butoane stil neon */
+/* Butoane */
 .btn-neon {
     background-color: var(--accent-neon);
     color: #000000;
@@ -62,7 +62,7 @@ footer {
         color: #000000;
     }
 
-/* Carduri rectangulare tech cu text clar */
+/* Carduri rectangulare */
 .tech-card {
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
@@ -79,7 +79,7 @@ footer {
         color: var(--text-muted) !important;
     }
 
-/* Tabele și Formulare Bootstrap adaptate la tema întunecată */
+/* Tabele și Formulare Bootstrap */
 .table {
     color: var(--text-light) !important;
     border-color: var(--border-color);
@@ -121,7 +121,7 @@ h1, h2, h3 {
     letter-spacing: 1px;
 }
 
-/* Tabele în temă dark / tech */
+/* Tabele în temă */
 table.table {
     background-color: #121816 !important;
     color: #ffffff !important;
@@ -166,7 +166,7 @@ table.table a {
         text-decoration: underline;
     }
 
-/* Butonul de "Create New" sau acțiuni principale */
+/* Butonul de "Create New" */
 a.btn-primary, button.btn-primary, .btn-success {
     background-color: #c4ff0e !important;
     color: #000000 !important;

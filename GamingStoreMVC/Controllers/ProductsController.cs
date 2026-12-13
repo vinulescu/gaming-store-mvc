@@ -1,13 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using GamingStoreMVC.Data;
+using GamingStoreMVC.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
-using GamingStoreMVC.Data;
-using GamingStoreMVC.Models;
 
 namespace GamingStoreMVC.Controllers
 {
@@ -20,16 +19,35 @@ namespace GamingStoreMVC.Controllers
             _context = context;
         }
 
-        // GET: Products (Oricine poate vedea lista de produse)
-        [AllowAnonymous]
-        public async Task<IActionResult> Index()
+        // GET: Products?categoryId=1&searchString=...
+        public async Task<IActionResult> Index(int? categoryId, string? searchString)
         {
-            var applicationDbContext = _context.Products.Include(p => p.Category);
-            return View(await applicationDbContext.ToListAsync());
+            var productsQuery = _context.Products
+                .Include(p => p.Category)
+                .AsQueryable();
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                productsQuery = productsQuery.Where(p => p.CategoryId == categoryId.Value);
+                var category = await _context.Categories.FindAsync(categoryId.Value);
+                ViewBag.SelectedCategoryName = category?.Name;
+                ViewBag.SelectedCategoryId = categoryId.Value;
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                var term = searchString.Trim().ToLower();
+                productsQuery = productsQuery.Where(p =>
+                    p.Name.ToLower().Contains(term) ||
+                    (p.Description != null && p.Description.ToLower().Contains(term)) ||
+                    (p.Specifications != null && p.Specifications.ToLower().Contains(term)));
+                ViewBag.SearchString = searchString;
+            }
+
+            return View(await productsQuery.ToListAsync());
         }
 
-        // GET: Products/Details/5 (Oricine poate vedea detaliile unui produs)
-        [AllowAnonymous]
+        // GET: Products/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -40,6 +58,7 @@ namespace GamingStoreMVC.Controllers
             var product = await _context.Products
                 .Include(p => p.Category)
                 .FirstOrDefaultAsync(m => m.Id == id);
+
             if (product == null)
             {
                 return NotFound();
@@ -48,7 +67,7 @@ namespace GamingStoreMVC.Controllers
             return View(product);
         }
 
-        // GET: Products/Create (Doar Admin)
+        // GET: Products/Create
         [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
@@ -56,11 +75,11 @@ namespace GamingStoreMVC.Controllers
             return View();
         }
 
-        // POST: Products/Create (Doar Admin)
+        // POST: Products/Create
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,Price,Description,ImageUrl,CategoryId")] Product product)
+        public async Task<IActionResult> Create([Bind("Id,Name,Description,Specifications,Price,Stock,Supplier,DeliveryMethod,ImageUrl,CategoryId")] Product product)
         {
             if (ModelState.IsValid)
             {
@@ -68,11 +87,12 @@ namespace GamingStoreMVC.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", product.CategoryId);
             return View(product);
         }
 
-        // GET: Products/Edit/5 (Doar Admin)
+        // GET: Products/Edit/5
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
@@ -86,15 +106,16 @@ namespace GamingStoreMVC.Controllers
             {
                 return NotFound();
             }
+
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", product.CategoryId);
             return View(product);
         }
 
-        // POST: Products/Edit/5 (Doar Admin)
+        // POST: Products/Edit/5
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Price,Description,ImageUrl,CategoryId")] Product product)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description,Specifications,Price,Stock,Supplier,DeliveryMethod,ImageUrl,CategoryId")] Product product)
         {
             if (id != product.Id)
             {
@@ -119,13 +140,15 @@ namespace GamingStoreMVC.Controllers
                         throw;
                     }
                 }
+
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", product.CategoryId);
             return View(product);
         }
 
-        // GET: Products/Delete/5 (Doar Admin)
+        // GET: Products/Delete/5
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
@@ -137,6 +160,7 @@ namespace GamingStoreMVC.Controllers
             var product = await _context.Products
                 .Include(p => p.Category)
                 .FirstOrDefaultAsync(m => m.Id == id);
+
             if (product == null)
             {
                 return NotFound();
@@ -145,7 +169,7 @@ namespace GamingStoreMVC.Controllers
             return View(product);
         }
 
-        // POST: Products/Delete/5 (Doar Admin)
+        // POST: Products/Delete/5
         [HttpPost, ActionName("Delete")]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -155,9 +179,9 @@ namespace GamingStoreMVC.Controllers
             if (product != null)
             {
                 _context.Products.Remove(product);
+                await _context.SaveChangesAsync();
             }
 
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
